@@ -9,7 +9,7 @@ name = "DatabaseNavigatorForMySQL"
 path = "src/main.rs"
 
 [dependencies]
-rusthttp = "0.1.2"
+rusthttp = "0.1.3"
 tao = "0.32"
 wry = "0.50"
 rfd = "0.15"
