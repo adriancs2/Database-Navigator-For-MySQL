@@ -1,0 +1,7 @@
+# Rust build outputs
+/target/
+
+# Local encrypted data & WebView cache
+*.enc
+*.dpapi
+WebView2Data/
