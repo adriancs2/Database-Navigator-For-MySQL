@@ -81,4 +81,87 @@ jobs:
       - name: Upload zip to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ env.RELEASE_TAG }}" "${{ env.ZIP_NAME }}" --clobbername: Build & Attach Multi-Platform Release Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach assets to (e.g. v1.0)"
+        required: true
+        default: "v1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+            bin: DatabaseNavigatorForMySQL.exe
+          - os: ubuntu-latest
+            platform: linux-x64
+            bin: DatabaseNavigatorForMySQL
+          - os: macos-latest
+            platform: macos-arm64
+            bin: DatabaseNavigatorForMySQL
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux GTK / WebKitGTK dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libdbus-1-dev libssl-dev pkg-config
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Package Windows zip
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.event.release.tag_name }}" }
+          $stage = "dist-stage"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target/release/${{ matrix.bin }}" "$stage/"
+          Copy-Item "wwwroot" "$stage/wwwroot" -Recurse
+          $zipName = "Database-Navigator-For-MySQL-$tag-${{ matrix.platform }}.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zipName -Force
+          echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
+          echo "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+
+      - name: Package Linux / macOS zip
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          fi
+          mkdir -p dist-stage
+          cp "target/release/${{ matrix.bin }}" dist-stage/
+          chmod +x "dist-stage/${{ matrix.bin }}"
+          cp -r wwwroot dist-stage/wwwroot
+          ZIP_NAME="Database-Navigator-For-MySQL-${TAG}-${{ matrix.platform }}.zip"
+          (cd dist-stage && zip -r "../${ZIP_NAME}" .)
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+
+      - name: Upload zip to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "$RELEASE_TAG" "$ZIP_NAME" --clobber
