@@ -1,0 +1,14 @@
+# Build outputs
+bin/
+obj/
+
+# IDE / User files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local encrypted data & WebView2 cache
+*.dpapi
+WebView2Data/
