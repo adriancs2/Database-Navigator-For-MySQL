@@ -16,7 +16,7 @@ Designed for developers and database administrators who prefer a clean, direct, 
 
 ## Architecture
 
-Windows .NET 10 WinFomrs + Self-enclosed WebApp. Build by using the following components:
+Windows .NET 10 WinForms + Self-enclosed WebApp. Build by using the following components:
 
 * .NET 10 WinForms
 * WebView2
