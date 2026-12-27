@@ -18,7 +18,14 @@ namespace DatabaseNavigatorForMySQL.engine
 
         public string BaseUrl { get; private set; }
         public string TokenCookie { get; private set; }
-        public string Token { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        public string Token { get; } = NewToken();
+
+        private static string NewToken()
+        {
+            var bytes = new byte[32];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+            return FrameworkCompat.ToHex(bytes);
+        }
 
         public void Start()
         {

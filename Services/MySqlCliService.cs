@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using DatabaseNavigatorForMySQL.engine;
 using DatabaseNavigatorForMySQL.engine.Models;
 using MySqlConnector;
 
@@ -309,11 +310,9 @@ namespace DatabaseNavigatorForMySQL.Services
                 RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8,
                 StandardErrorEncoding = Encoding.UTF8,
-                RedirectStandardInput = stdinFile != null
+                RedirectStandardInput = stdinFile != null,
+                Arguments = FrameworkCompat.JoinArguments(arguments)
             };
-
-            for (int i = 0; i < arguments.Count; i++)
-                psi.ArgumentList.Add(arguments[i]);
 
             var outSb = new StringBuilder();
             var errSb = new StringBuilder();

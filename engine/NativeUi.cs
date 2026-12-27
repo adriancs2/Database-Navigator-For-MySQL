@@ -34,10 +34,10 @@ namespace DatabaseNavigatorForMySQL.engine
 
         public static string BrowseFolder(string description, string initialPath = null) => Run(() =>
         {
-            using (var d = new FolderBrowserDialog { Description = description, UseDescriptionForTitle = true })
+            using (var d = new FolderBrowserDialog { Description = description })
             {
                 if (!string.IsNullOrWhiteSpace(initialPath) && Directory.Exists(initialPath))
-                    d.InitialDirectory = initialPath;
+                    d.SelectedPath = initialPath;
                 return d.ShowDialog(Owner) == DialogResult.OK ? d.SelectedPath : null;
             }
         });

@@ -16,11 +16,11 @@ Designed for developers and database administrators who prefer a clean, direct, 
 
 ## Architecture
 
-Windows .NET 10 WinForms + Self-enclosed WebApp. Build by using the following components:
+Windows .NET Framework 4.8 WinForms + Self-enclosed WebApp. Build by using the following components:
 
-* .NET 10 WinForms
+* .NET Framework 4.8 WinForms
 * WebView2
-* cshttp - View [cshttp Web Architecture](https://adriancs.com/c-web-architecture-reference-for-cshttp) and [Desktop cshttp Architecture](https://adriancs.com/desktop-app-architecture-guide-winforms-webview2-cshttp).
+* [cshttp](https://github.com/adriancs2/cshttp), included as source code in `cshttp/` - View [cshttp Web Architecture](https://adriancs.com/c-web-architecture-reference-for-cshttp) and [Desktop cshttp Architecture](https://adriancs.com/desktop-app-architecture-guide-winforms-webview2-cshttp).
 
 ## Third-Party
 

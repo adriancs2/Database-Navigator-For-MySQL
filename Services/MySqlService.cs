@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using DatabaseNavigatorForMySQL.engine;
 using DatabaseNavigatorForMySQL.engine.Models;
 using MySqlConnector;
 
@@ -502,6 +503,8 @@ ORDER BY k.CONSTRAINT_NAME, k.ORDINAL_POSITION", conn))
                         + Fraction((int)(abs.Ticks % TimeSpan.TicksPerSecond / 10));
 
                 default:
+                    if (val is double dbl) return FrameworkCompat.ToRoundTrip(dbl);
+                    if (val is float flt) return FrameworkCompat.ToRoundTrip(flt);
                     return Convert.ToString(val, CultureInfo.InvariantCulture);
             }
         }

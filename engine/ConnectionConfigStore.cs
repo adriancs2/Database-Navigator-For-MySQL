@@ -285,7 +285,7 @@ namespace DatabaseNavigatorForMySQL.engine
 
             string tempPath = StorageFilePath + ".tmp";
             File.WriteAllBytes(tempPath, encryptedBytes);
-            File.Move(tempPath, StorageFilePath, true);
+            FrameworkCompat.MoveReplace(tempPath, StorageFilePath);
         }
 
         private static obConnectionProfile Clone(obConnectionProfile p)

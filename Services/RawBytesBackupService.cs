@@ -4,6 +4,7 @@ using System.IO;
 using System.Net.Security;
 using System.Security.Cryptography;
 using System.Threading;
+using DatabaseNavigatorForMySQL.engine;
 using DatabaseNavigatorForMySQL.engine.Models;
 using MySqlBackup.RawBytes;
 using MySqlConnector;
@@ -71,7 +72,7 @@ namespace DatabaseNavigatorForMySQL.Services
                     }
                 }
 
-                File.Move(tempPath, fullPath, true);
+                FrameworkCompat.MoveReplace(tempPath, fullPath);
                 string summary = $"Backup completed: {fullPath} ({MySqlCliService.FormatBytes(new FileInfo(fullPath).Length)})";
                 if (limit > InsertLimits[0])
                     summary += $"\nThis schema has very large rows: INSERT statements are up to {limit / MB} MB, so the restore server's max_allowed_packet must be larger than that.";
@@ -118,7 +119,8 @@ namespace DatabaseNavigatorForMySQL.Services
                         if (certificate == null) return false;
                         if (b.SslMode == MySqlSslMode.VerifyFull && errors != SslPolicyErrors.None) return false;
                         if (b.SslMode == MySqlSslMode.VerifyCA && (errors & ~SslPolicyErrors.RemoteCertificateNameMismatch) != 0) return false;
-                        certificateSha256 = Convert.ToHexString(SHA256.HashData(certificate.GetRawCertData()));
+                        using (var sha = SHA256.Create())
+                            certificateSha256 = FrameworkCompat.ToHex(sha.ComputeHash(certificate.GetRawCertData()));
                         return true;
                     };
                 }
